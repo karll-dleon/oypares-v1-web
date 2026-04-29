@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OY, PARES! ATBP.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Color Palette & Base Styles */
+        :root {
+            --primary: #550d0e;
+            --bg-color: #fff7ec;
+            --text-dark: #2a0506;
+            --accent: #440a0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar Navigation */
+        .sidebar { background-color: var(--primary); color: white; width: 250px; display: flex; flex-direction: column; padding-top: 20px; }
+        .sidebar h1 { font-size: 1.2rem; padding: 0 20px 30px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-btn { background: transparent; color: white; border: none; padding: 20px; text-align: left; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.3s; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; }
+        .nav-btn:hover, .nav-btn.active { background-color: var(--accent); }
+        .user-profile { margin-top: auto; padding: 20px; background-color: var(--accent); text-align: center; font-weight: bold; }
+
+        /* Main Content Area */
+        .main-content { flex: 1; display: flex; flex-direction: column; height: 100%; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 2px solid var(--primary); }
+        .top-bar h2 { font-size: 1.8rem; color: var(--primary); }
+        .datetime-pill { background-color: var(--primary); color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; }
+
+        /* Tab Views */
+        .tab-view { flex: 1; display: none; padding: 20px 40px; overflow-y: auto; }
+        .tab-view.active { display: flex; gap: 20px; }
+
+        /* Order Entry Specific Layout */
+        .menu-area { flex: 3; display: flex; flex-direction: column; gap: 20px; }
+        .category-filters { display: flex; gap: 10px; flex-wrap: wrap; background-color: var(--primary); padding: 10px; border-radius: 25px; }
+        .cat-btn { background: transparent; color: white; border: none; padding: 8px 16px; border-radius: 15px; cursor: pointer; font-weight: bold; }
+        .cat-btn.active, .cat-btn:hover { background-color: white; color: var(--primary); }
+        
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        .menu-card { background: transparent; border: 2px solid var(--primary); border-radius: 15px; padding: 15px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; position: relative; }
+        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(85, 13, 14, 0.2); }
+        .menu-card h4 { font-size: 0.9rem; margin-bottom: 10px; }
+        .menu-card p { font-weight: 800; color: var(--primary); }
+        
+        /* Cart Area */
+        .cart-area { flex: 1; background-color: var(--primary); border-radius: 20px; color: white; padding: 20px; display: flex; flex-direction: column; min-width: 300px; }
+        .cart-area h3 { text-align: center; margin-bottom: 20px; }
+        .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .cart-item { background-color: var(--bg-color); color: var(--text-dark); padding: 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .cart-item .qty-controls { display: flex; gap: 5px; align-items: center; }
+        .cart-item button { background: var(--primary); color: white; border: none; border-radius: 5px; width: 20px; height: 20px; cursor: pointer; }
+        
+        .checkout-section { background-color: var(--bg-color); color: var(--text-dark); padding: 15px; border-radius: 15px; }
+        .payment-methods { display: flex; gap: 10px; margin-bottom: 10px; }
+        .pay-btn { flex: 1; padding: 8px; border: 1px solid var(--primary); border-radius: 15px; background: transparent; cursor: pointer; font-weight: bold; }
+        .pay-btn.active { background: var(--primary); color: white; }
+        .totals { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; }
+        .complete-btn { width: 100%; padding: 12px; background-color: var(--primary); color: white; border: none; border-radius: 20px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .complete-btn:hover { background-color: var(--accent); }
+
+        /* Analytics Tab Specific */
+        .analytics-container { width: 100%; display: flex; flex-direction: column; gap: 20px; }
+        .summary-cards { display: flex; gap: 20px; }
+        .stat-card { flex: 1; border: 2px solid var(--primary); border-radius: 15px; padding: 20px; text-align: center; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(85, 13, 14, 0.2); }
+        .stat-card h3 { font-size: 2rem; color: var(--primary); margin: 10px 0; }
+        
+        /* Logbook Table */
+        .table-container { flex: 1; border: 2px solid var(--primary); border-radius: 15px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid var(--primary); }
+        th { background-color: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h1>OY, PARES! ATBP.</h1>
+        <button class="nav-btn active" onclick="switchTab('orderEntry')">🛒 ORDER ENTRY</button>
+        <button class="nav-btn" onclick="switchTab('analytics')">📈 ANALYTICS & RECORDS</button>
+        <div class="user-profile">👤 ADMIN USER 123</div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h2 id="pageTitle">ORDER ENTRY</h2>
+            <div class="datetime-pill" id="dateTimeDisplay"></div>
+        </div>
+
+        <div id="orderEntry" class="tab-view active">
+            <div class="menu-area">
+                <div class="category-filters" id="categoryContainer">
+                    </div>
+                <div class="menu-grid" id="menuGrid">
+                    </div>
+            </div>
+            
+            <div class="cart-area">
+                <h3>🛒 CUSTOMER ORDER</h3>
+                <div style="text-align:center; font-size:0.8rem; margin-bottom:10px;"><span id="itemCount">0</span> ITEMS</div>
+                <div class="cart-items" id="cartContainer"></div>
+                
+                <div class="checkout-section">
+                    <div style="font-size:0.8rem; margin-bottom:5px;">PAYMENT METHOD</div>
+                    <div class="payment-methods">
+                        <button class="pay-btn active" onclick="setPayment('CASH')" id="btnCASH">CASH</button>
+                        <button class="pay-btn" onclick="setPayment('GCASH')" id="btnGCASH">GCASH</button>
+                    </div>
+                    <div class="totals"><span>SUBTOTAL</span><span id="subtotalLabel">₱0.00</span></div>
+                    <div class="totals" style="font-size:1.2rem;"><span>TOTAL</span><span id="totalLabel">₱0.00</span></div>
+                    <button class="complete-btn" onclick="completeOrder()">COMPLETE ORDER</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="analytics" class="tab-view">
+            <div class="analytics-container">
+                <div class="summary-cards">
+                    <div class="stat-card">
+                        <p>GROSS REVENUE</p>
+                        <h3 id="statRevenue">₱0.00</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>TRANSACTIONS</p>
+                        <h3 id="statTransactions">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>OPERATIONAL HUB</p>
+                        <h3>SYNCED</h3>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="logbookTable">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Date & Time</th>
+                                <th>Food Item</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Line Total</th>
+                                <th>Order Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logbookBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 001: Data Models & Initialization ---
+        const menuItems = [
+            { id: 1, name: 'Goto', price: 30, category: 'GOTO' },
+            { id: 2, name: 'Goto Unli', price: 50, category: 'GOTO' },
+            { id: 3, name: 'Goto w/ Egg', price: 48, category: 'GOTO' },
+            { id: 4, name: 'Goto w/ Laman/Isaw/Puso', price: 50, category: 'GOTO' },
+            { id: 5, name: 'Goto w/ Lechon', price: 75, category: 'GOTO' },
+            { id: 6, name: 'Lumpia Togue', price: 20, category: 'GOTO' },
+            { id: 7, name: 'Tokwa', price: 15, category: 'GOTO' },
+            { id: 8, name: 'Pastil Chicken', price: 25, category: 'PASTIL' },
+            { id: 9, name: 'Pastil Beef', price: 45, category: 'PASTIL' },
+            { id: 10, name: 'Pastil Pork Lechon', price: 40, category: 'PASTIL' },
+            { id: 11, name: 'Addl. Hard Boiled Egg', price: 18, category: 'PASTIL' },
+            { id: 12, name: 'Addl. Chopped Kamatis & Pipino', price: 15, category: 'PASTIL' },
+            { id: 13, name: 'Paresio (2pcs. Siomai+Rice+Pares Sauce)', price: 50, category: 'SIOMAI' },
+            { id: 14, name: 'Siomai (Per piece)', price: 15, category: 'SIOMAI' },
+            { id: 15, name: 'Tapsilog', price: 100, category: 'SILOG' },
+            { id: 16, name: 'Porksilog', price: 90, category: 'SILOG' },
+            { id: 17, name: 'Chicksilog', price: 110, category: 'SILOG' },
+            { id: 18, name: 'Liemposilog', price: 110, category: 'SILOG' },
+            { id: 19, name: 'Tosilog', price: 90, category: 'SILOG' },
+            { id: 20, name: 'Bangsilog', price: 90, category: 'SILOG' },
+            { id: 21, name: 'Spamsilog', price: 90, category: 'SILOG' },
+            { id: 22, name: 'Shangsilog', price: 80, category: 'SILOG' },
+            { id: 23, name: 'Hungariansilog', price: 90, category: 'SILOG' },
+            { id: 24, name: 'Canton (Special)', price: 130, category: 'PALUTO' },
+            { id: 25, name: 'Beef Brocolli', price: 130, category: 'PALUTO' },
+            { id: 26, name: 'Pork Sinigang', price: 130, category: 'PALUTO' },
+            { id: 27, name: 'Bangus Sinigang', price: 130, category: 'PALUTO' },
+            { id: 28, name: 'Pork Chopsuey', price: 120, category: 'PALUTO' },
+            { id: 29, name: 'Tapa Tips', price: 120, category: 'SIZZLING' },
+            { id: 30, name: 'Lechon Sisig', price: 120, category: 'SIZZLING' },
+            { id: 31, name: 'Porkchops', price: 110, category: 'SIZZLING' },
+            { id: 32, name: 'Chicken', price: 120, category: 'SIZZLING' },
+            { id: 33, name: 'Liempo', price: 120, category: 'SIZZLING' },
+            { id: 34, name: 'Bangus', price: 110, category: 'SIZZLING' },
+            { id: 35, name: 'Crispy Bacon', price: 100, category: 'SIZZLING' },
+            { id: 36, name: 'Hungarian', price: 100, category: 'SIZZLING' },
+            { id: 37, name: 'Pares Lechon', price: 90, category: 'PARES' },
+            { id: 38, name: 'Pares Beef', price: 120, category: 'PARES' },
+            { id: 39, name: 'Pares Beef Mami', price: 80, category: 'PARES' },
+            { id: 40, name: 'Softdrinks 8oz.', price: 15, category: 'DRINKS' },
+            { id: 41, name: 'Softdrinks 1.5', price: 90, category: 'DRINKS' },
+            { id: 42, name: 'Juice in Can', price: 50, category: 'DRINKS' },
+            { id: 43, name: 'Fruit Soda', price: 35, category: 'DRINKS' },
+            { id: 44, name: 'Plain Rice', price: 15, category: 'EXTRAS' },
+            { id: 45, name: 'Fried Rice', price: 20, category: 'EXTRAS' },
+            { id: 46, name: 'Hot Coffee', price: 20, category: 'EXTRAS' },
+            { id: 47, name: 'Soup', price: 5, category: 'EXTRAS' }
+        ];
+
+        let cart = [];
+        let orderHistory = [];
+        let currentOrderNumber = 1001;
+        let selectedPayment = 'CASH';
+
+        // --- 002: Real-Time Clock ---
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('dateTimeDisplay').innerText = 
+                now.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) + 
+                ' | ' + now.toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'});
+        }, 1000);
+
+        // --- 003: UI Navigation Logic ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            document.getElementById('pageTitle').innerText = tabId === 'orderEntry' ? 'ORDER ENTRY' : 'ANALYTICS & RECORDS';
+        }
+
+        // --- 004: Menu Rendering ---
+        function renderCategories() {
+            const categories = ['ALL', ...new Set(menuItems.map(item => item.category))];
+            const container = document.getElementById('categoryContainer');
+            container.innerHTML = categories.map(cat => 
+                `<button class="cat-btn ${cat==='ALL'?'active':''}" onclick="filterMenu('${cat}', this)">${cat}</button>`
+            ).join('');
+        }
+
+        function filterMenu(category, btnElement) {
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            if(btnElement) btnElement.classList.add('active');
+            
+            const filtered = category === 'ALL' ? menuItems : menuItems.filter(i => i.category === category);
+            const grid = document.getElementById('menuGrid');
+            grid.innerHTML = filtered.map(item => `
+                <div class="menu-card" onclick="addToCart(${item.id})">
+                    <p style="font-size:0.7rem; color:#2a0506;">${item.category}</p>
+                    <h4>${item.name}</h4>
+                    <p>₱${item.price.toFixed(2)}</p>
+                </div>
+            `).join('');
+        }
+
+        // --- 005: Cart Logic ---
+        function addToCart(id) {
+            const item = menuItems.find(i => i.id === id);
+            const existing = cart.find(c => c.id === id);
+            if(existing) existing.qty++;
+            else cart.push({...item, qty: 1});
+            updateCartUI();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(c => c.id === id);
+            if(item) {
+                item.qty += delta;
+                if(item.qty <= 0) cart = cart.filter(c => c.id !== id);
+                updateCartUI();
+            }
+        }
+
+        function setPayment(method) {
+            selectedPayment = method;
+            document.getElementById('btnCASH').classList.toggle('active', method === 'CASH');
+            document.getElementById('btnGCASH').classList.toggle('active', method === 'GCASH');
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartContainer');
+            let total = 0;
+            let itemsCount = 0;
+            
+            container.innerHTML = cart.map(item => {
+                const lineTotal = item.price * item.qty;
+                total += lineTotal;
+                itemsCount += item.qty;
+                return `
+                <div class="cart-item">
+                    <div>
+                        <div style="font-weight:bold; font-size:0.9rem;">${item.name}</div>
+                        <div style="font-size:0.8rem;">₱${item.price.toFixed(2)}</div>
+                    </div>
+                    <div class="qty-controls">
+                        <button onclick="changeQty(${item.id}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button onclick="changeQty(${item.id}, 1)">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+            
+            document.getElementById('itemCount').innerText = itemsCount;
+            document.getElementById('subtotalLabel').innerText = `₱${total.toFixed(2)}`;
+            document.getElementById('totalLabel').innerText = `₱${total.toFixed(2)}`;
+        }
+
+        // --- 006: Checkout & Data Transfer Logic ---
+        function completeOrder() {
+            if(cart.length === 0) return alert("Cart is empty!");
+            
+            const timestamp = document.getElementById('dateTimeDisplay').innerText;
+            let orderTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            
+            // Push each cart item to the logbook
+            cart.forEach((item, index) => {
+                orderHistory.push({
+                    orderNum: currentOrderNumber,
+                    datetime: timestamp,
+                    itemName: item.name,
+                    qty: item.qty,
+                    unitPrice: item.price,
+                    lineTotal: item.price * item.qty,
+                    orderTotal: index === 0 ? orderTotal : null // Only show total on first row of order
+                });
+            });
+
+            currentOrderNumber++;
+            cart = []; // Empty cart
+            updateCartUI();
+            updateAnalyticsUI();
+            alert("Order Completed Successfully!");
+        }
+
+        function updateAnalyticsUI() {
+            const tbody = document.getElementById('logbookBody');
+            let totalRev = 0;
+            
+            tbody.innerHTML = orderHistory.map(record => {
+                totalRev += record.lineTotal;
+                return `
+                <tr>
+                    <td>#${record.orderNum}</td>
+                    <td>${record.datetime}</td>
+                    <td>${record.itemName}</td>
+                    <td>${record.qty}</td>
+                    <td>₱${record.unitPrice.toFixed(2)}</td>
+                    <td>₱${record.lineTotal.toFixed(2)}</td>
+                    <td>${record.orderTotal !== null ? '<b>₱'+record.orderTotal.toFixed(2)+'</b>' : ''}</td>
+                </tr>`;
+            }).join('');
+            
+            document.getElementById('statRevenue').innerText = `₱${totalRev.toFixed(2)}`;
+            // Count unique orders based on orderNum
+            const uniqueOrders = new Set(orderHistory.map(r => r.orderNum)).size;
+            document.getElementById('statTransactions').innerText = uniqueOrders;
+        }
+
+        // Initialize App
+        renderCategories();
+        filterMenu('ALL');
+    </script>
+</body>
+</html>
